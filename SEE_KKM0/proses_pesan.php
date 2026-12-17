@@ -24,7 +24,10 @@ require_once __DIR__ . '/koneksi.php';
 function respond(int $httpCode, array $payload): void
 {
     http_response_code($httpCode);
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode(
+        $payload,
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
+    );
     exit;
 }
 
@@ -37,6 +40,16 @@ function fail(string $message, int $httpCode = 422, array $extra = []): void
         'status'  => 'error',
         'message' => $message,
     ], $extra));
+}
+
+/**
+ * Ambil nilai teks dari payload. Nilai non-skalar (array/object) dianggap
+ * kosong supaya tidak memunculkan peringatan "Array to string conversion"
+ * yang bisa merusak body JSON.
+ */
+function scalarString($value): string
+{
+    return is_scalar($value) ? trim((string) $value) : '';
 }
 
 /**
@@ -73,11 +86,11 @@ if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
     fail('Format JSON tidak valid.', 400);
 }
 
-$namaPemesan = trim((string) ($data['nama_pemesan'] ?? ''));
-$noWaRaw     = trim((string) ($data['no_wa'] ?? ''));
-$tipePesanan = trim((string) ($data['tipe_pesanan'] ?? ''));
-$noMeja      = trim((string) ($data['no_meja'] ?? ''));
-$metodeBayar = trim((string) ($data['metode_bayar'] ?? ''));
+$namaPemesan = scalarString($data['nama_pemesan'] ?? '');
+$noWaRaw     = scalarString($data['no_wa'] ?? '');
+$tipePesanan = scalarString($data['tipe_pesanan'] ?? '');
+$noMeja      = scalarString($data['no_meja'] ?? '');
+$metodeBayar = scalarString($data['metode_bayar'] ?? '');
 $items       = $data['items'] ?? [];
 
 $errors = [];
@@ -129,6 +142,8 @@ if ($errors !== []) {
    2. Normalisasi item keranjang
    ------------------------------------------------------------------------- */
 
+$items = array_values($items); // pastikan indeks 0..n-1 agar pesan error konsisten
+
 $cleanItems = [];
 $menuIds    = [];
 
@@ -146,7 +161,7 @@ foreach ($items as $index => $item) {
         fail('ID menu pada item ke-' . ($index + 1) . ' tidak valid.', 422);
     }
 
-    $varianSuhu = trim((string) ($item['varian_suhu'] ?? ''));
+    $varianSuhu = scalarString($item['varian_suhu'] ?? '');
     if (!in_array($varianSuhu, ['Ice', 'Hot'], true)) {
         fail('Varian suhu pada item ke-' . ($index + 1) . ' harus Ice atau Hot.', 422);
     }
@@ -160,7 +175,7 @@ foreach ($items as $index => $item) {
         fail('Jumlah porsi pada item ke-' . ($index + 1) . ' harus 1–99.', 422);
     }
 
-    $catatan = trim((string) ($item['catatan'] ?? ''));
+    $catatan = scalarString($item['catatan'] ?? '');
     if (mb_strlen($catatan) > 80) {
         $catatan = mb_substr($catatan, 0, 80);
     }
@@ -191,7 +206,11 @@ $sqlMenu = "SELECT id_menu, kode_menu, nama_menu, harga, tersedia_ice, tersedia_
             FROM menu_kopi
             WHERE id_menu IN ($placeholders)";
 
-$stmtMenu = prepareOrFail($conn, $sqlMenu);
+$stmtMenu = mysqli_prepare($conn, $sqlMenu);
+if ($stmtMenu === false) {
+    // Jangan biarkan exception keluar sebagai fatal error HTML: kirim JSON.
+    fail('Gagal menyiapkan query data menu.', 500);
+}
 mysqli_stmt_bind_param($stmtMenu, $types, ...$ids);
 
 if (!mysqli_stmt_execute($stmtMenu)) {

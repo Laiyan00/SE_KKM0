@@ -57,15 +57,22 @@ function formatRupiah($angka): string
             </span>
         </a>
 
-        <button type="button" class="cart-btn" id="openCart" aria-controls="cartPanel" aria-expanded="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="9" cy="20" r="1.4"/>
-                <circle cx="18" cy="20" r="1.4"/>
-                <path d="M2.5 3h2.2l2.3 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 7H6"/>
-            </svg>
-            <span class="cart-btn-label">Keranjang</span>
-            <span class="cart-badge" id="cartCount" aria-label="Jumlah item di keranjang">0</span>
-        </button>
+        <div class="header-actions">
+            <nav class="header-nav" aria-label="Navigasi utama">
+                <a class="nav-link is-active" href="index.php" aria-current="page">Katalog</a>
+                <a class="nav-link" href="pesanan.php">Pesanan</a>
+            </nav>
+
+            <button type="button" class="cart-btn" id="openCart" aria-controls="cartPanel" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="20" r="1.4"/>
+                    <circle cx="18" cy="20" r="1.4"/>
+                    <path d="M2.5 3h2.2l2.3 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 7H6"/>
+                </svg>
+                <span class="cart-btn-label">Keranjang</span>
+                <span class="cart-badge" id="cartCount" aria-label="Jumlah item di keranjang">0</span>
+            </button>
+        </div>
     </div>
 </header>
 
@@ -106,6 +113,12 @@ function formatRupiah($angka): string
                     </svg>
                 </button>
             </div>
+
+            <div class="filter-bar" id="filterBar" role="group" aria-label="Filter varian suhu">
+                <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">Semua</button>
+                <button type="button" class="filter-chip" data-filter="ice" aria-pressed="false">Ice</button>
+                <button type="button" class="filter-chip" data-filter="hot" aria-pressed="false">Hot</button>
+            </div>
         </div>
 
         <?php if ($dbError !== ''): ?>
@@ -123,7 +136,7 @@ function formatRupiah($angka): string
                 $tersediaHot = (int) $row['tersedia_hot'] === 1;
                 $fileGambar  = trim((string) $row['file_gambar']);
                 if ($fileGambar === '') {
-                    $fileGambar = 'kopi-1.jpg';
+                    $fileGambar = 'kkm' . $idMenu . '.jpg';
                 }
                 $tersedia = $tersediaIce || $tersediaHot;
                 ?>
@@ -133,13 +146,15 @@ function formatRupiah($angka): string
                     data-kode="<?= htmlspecialchars($kodeMenu, ENT_QUOTES, 'UTF-8') ?>"
                     data-nama="<?= htmlspecialchars($namaMenu, ENT_QUOTES, 'UTF-8') ?>"
                     data-harga="<?= $harga ?>"
+                    data-ice="<?= $tersediaIce ? '1' : '0' ?>"
+                    data-hot="<?= $tersediaHot ? '1' : '0' ?>"
                 >
                     <div class="menu-media">
                         <img
                             src="img/<?= htmlspecialchars($fileGambar, ENT_QUOTES, 'UTF-8') ?>"
                             alt="<?= htmlspecialchars($namaMenu, ENT_QUOTES, 'UTF-8') ?>"
                             loading="lazy"
-                            onerror="this.onerror=null; this.src='img/kopi-1.jpg';"
+                            onerror="this.onerror=null; this.src='img/kkm1.jpg';"
                         >
                         <span class="menu-code"><?= htmlspecialchars($kodeMenu) ?></span>
                     </div>
@@ -184,7 +199,7 @@ function formatRupiah($angka): string
         <div class="empty-state" id="noResults" hidden>
             <span class="empty-icon" aria-hidden="true">&#9749;</span>
             <h3>Menu tidak ditemukan</h3>
-            <p>Coba kata kunci lain, misalnya &ldquo;latte&rdquo; atau kode &ldquo;KKM-03&rdquo;.</p>
+            <p>Coba kata kunci lain (mis. &ldquo;latte&rdquo; atau kode &ldquo;KKM-03&rdquo;) atau ganti filter varian.</p>
         </div>
 
         <?php if (!$dbError && !$menus): ?>

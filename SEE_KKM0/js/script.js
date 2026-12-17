@@ -28,6 +28,9 @@
     const clearSearch = el("clearSearch");
     const resultCount = el("resultCount");
     const noResults = el("noResults");
+    const filterBar = el("filterBar");
+
+    let activeFilter = "all";
 
     const openCartBtn = el("openCart");
     const closeCartBtn = el("closeCart");
@@ -113,6 +116,13 @@
        Pencarian menu
        --------------------------------------------------------------- */
 
+    /** Cocokkan kartu dengan filter varian suhu yang sedang aktif. */
+    function matchesFilter(card, filter) {
+        if (filter === "ice") return card.dataset.ice === "1";
+        if (filter === "hot") return card.dataset.hot === "1";
+        return true;
+    }
+
     function filterMenus() {
         if (!searchInput) return;
 
@@ -123,15 +133,17 @@
             const haystack = (
                 (card.dataset.nama || "") + " " + (card.dataset.kode || "")
             ).toLowerCase();
-            const match = haystack.indexOf(term) !== -1;
+            const match =
+                haystack.indexOf(term) !== -1 && matchesFilter(card, activeFilter);
             card.hidden = !match;
             if (match) visible += 1;
         });
 
         if (resultCount) {
-            resultCount.textContent = term
-                ? visible + " menu ditemukan"
-                : menuCards.length + " menu tersedia";
+            resultCount.textContent =
+                term !== "" || activeFilter !== "all"
+                    ? visible + " menu ditemukan"
+                    : menuCards.length + " menu tersedia";
         }
 
         if (noResults) {
@@ -145,6 +157,23 @@
 
     if (searchInput) {
         searchInput.addEventListener("input", filterMenus);
+    }
+
+    if (filterBar) {
+        filterBar.addEventListener("click", (event) => {
+            const chip = event.target.closest(".filter-chip");
+            if (!chip) return;
+
+            activeFilter = chip.dataset.filter || "all";
+
+            filterBar.querySelectorAll(".filter-chip").forEach((btn) => {
+                const isActive = btn === chip;
+                btn.classList.toggle("is-active", isActive);
+                btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+
+            filterMenus();
+        });
     }
 
     if (clearSearch) {

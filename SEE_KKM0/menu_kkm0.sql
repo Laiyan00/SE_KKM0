@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `menu_kopi` (
     `harga`        INT UNSIGNED NOT NULL,
     `tersedia_ice` TINYINT(1) NOT NULL DEFAULT 1,
     `tersedia_hot` TINYINT(1) NOT NULL DEFAULT 1,
-    `file_gambar`  VARCHAR(255) NOT NULL DEFAULT 'kopi-1.jpg',
+    `file_gambar`  VARCHAR(255) NOT NULL DEFAULT 'kkm1.jpg',
     PRIMARY KEY (`id_menu`),
     UNIQUE KEY `uniq_kode_menu` (`kode_menu`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -72,21 +72,21 @@ CREATE TABLE IF NOT EXISTS `detail_pesanan` (
 INSERT INTO `menu_kopi`
     (`id_menu`, `kode_menu`, `nama_menu`, `harga`, `tersedia_ice`, `tersedia_hot`, `file_gambar`)
 VALUES
-    (1,  'KKM-01', 'Espresso',              10000, 0, 1, 'kopi-1.jpg'),
-    (2,  'KKM-02', 'Americano',             12000, 1, 1, 'kopi-1.jpg'),
-    (3,  'KKM-03', 'Kopi Susu Gula Aren',   15000, 1, 1, 'kopi-1.jpg'),
-    (4,  'KKM-04', 'Cafe Latte',            16000, 1, 1, 'kopi-1.jpg'),
-    (5,  'KKM-05', 'Cappuccino',            16000, 1, 1, 'kopi-1.jpg'),
-    (6,  'KKM-06', 'Mocha Latte',           18000, 1, 1, 'kopi-1.jpg'),
-    (7,  'KKM-07', 'Caramel Macchiato',     19000, 1, 1, 'kopi-1.jpg'),
-    (8,  'KKM-08', 'Vanilla Latte',         18000, 1, 1, 'kopi-1.jpg'),
-    (9,  'KKM-09', 'Hazelnut Latte',        18000, 1, 1, 'kopi-1.jpg'),
-    (10, 'KKM-10', 'Matcha Latte',          18000, 1, 1, 'kopi-1.jpg'),
-    (11, 'KKM-11', 'Chocolate',             16000, 1, 1, 'kopi-1.jpg'),
-    (12, 'KKM-12', 'Thai Tea',              14000, 1, 0, 'kopi-1.jpg'),
-    (13, 'KKM-13', 'Lemon Tea',             12000, 1, 0, 'kopi-1.jpg'),
-    (14, 'KKM-14', 'Kopi Tubruk',            9000, 0, 1, 'kopi-1.jpg'),
-    (15, 'KKM-15', 'Es Kopi Susu',          14000, 1, 0, 'kopi-1.jpg')
+    (1,  'KKM-01', 'Espresso',              10000, 0, 1, 'kkm1.jpg'),
+    (2,  'KKM-02', 'Americano',             12000, 1, 1, 'kkm2.jpg'),
+    (3,  'KKM-03', 'Kopi Susu Gula Aren',   15000, 1, 1, 'kkm3.jpg'),
+    (4,  'KKM-04', 'Cafe Latte',            16000, 1, 1, 'kkm4.jpg'),
+    (5,  'KKM-05', 'Cappuccino',            16000, 1, 1, 'kkm5.jpg'),
+    (6,  'KKM-06', 'Mocha Latte',           18000, 1, 1, 'kkm6.jpg'),
+    (7,  'KKM-07', 'Caramel Macchiato',     19000, 1, 1, 'kkm7.jpg'),
+    (8,  'KKM-08', 'Vanilla Latte',         18000, 1, 1, 'kkm8.jpg'),
+    (9,  'KKM-09', 'Hazelnut Latte',        18000, 1, 1, 'kkm9.jpg'),
+    (10, 'KKM-10', 'Matcha Latte',          18000, 1, 1, 'kkm10.jpg'),
+    (11, 'KKM-11', 'Chocolate',             16000, 1, 1, 'kkm11.jpg'),
+    (12, 'KKM-12', 'Thai Tea',              14000, 1, 0, 'kkm12.jpg'),
+    (13, 'KKM-13', 'Lemon Tea',             12000, 1, 0, 'kkm13.jpg'),
+    (14, 'KKM-14', 'Kopi Tubruk',            9000, 0, 1, 'kkm14.jpg'),
+    (15, 'KKM-15', 'Es Kopi Susu',          14000, 1, 0, 'kkm15.jpg')
 ON DUPLICATE KEY UPDATE
     `nama_menu`    = VALUES(`nama_menu`),
     `harga`        = VALUES(`harga`),
